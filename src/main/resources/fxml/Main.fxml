@@ -13,6 +13,9 @@
     <TextField fx:id="searchField"
                promptText="Search devices..."/>
 
+    <Label fx:id="deviceCountLabel"
+           text="Devices: 0"/>
+
     <TableView fx:id="deviceTable" VBox.vgrow="ALWAYS">
         <columns>
             <TableColumn fx:id="hostnameColumn"

@@ -9,6 +9,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TableCell;
+import javafx.scene.control.Label;
 import javafx.scene.control.cell.PropertyValueFactory;
 
 import com.edmooney.networkdevicemanager.service.PingService;
@@ -40,9 +41,18 @@ public class NetworkController {
     @FXML
     private TextField searchField;
 
+    @FXML
+    private Label deviceCountLabel;
+
     private ObservableList<NetworkDevice> devices;
 
     private final PingService pingService = new PingService();
+
+    private void updateDeviceCount() {
+        deviceCountLabel.setText(
+                "Devices: " + devices.size()
+        );
+    }
 
     @FXML
     public void addDevice() {
@@ -63,7 +73,10 @@ public class NetworkController {
 
         devices.add(device);
 
+        updateDeviceCount();
+
         hostnameField.clear();
+
         ipAddressField.clear();
     }
 
@@ -78,6 +91,8 @@ public class NetworkController {
             repository.delete(selectedDevice);
 
             devices.remove(selectedDevice);
+
+            updateDeviceCount();
         }
     }
 
@@ -172,6 +187,8 @@ public class NetworkController {
         devices = FXCollections.observableArrayList(
                 repository.findAll()
         );
+
+        updateDeviceCount();
 
         FilteredList<NetworkDevice> filteredDevices =
                 new FilteredList<>(devices, device -> true);
