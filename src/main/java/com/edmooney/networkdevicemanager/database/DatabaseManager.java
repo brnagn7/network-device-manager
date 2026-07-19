@@ -23,7 +23,8 @@ public class DatabaseManager {
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     hostname TEXT NOT NULL,
                     ip_address TEXT NOT NULL,
-                    online INTEGER NOT NULL DEFAULT 0
+                    online INTEGER NOT NULL DEFAULT 0,
+                    last_checked TEXT
                 )
                 """;
 
@@ -31,6 +32,16 @@ public class DatabaseManager {
              Statement statement = connection.createStatement()) {
 
             statement.execute(sql);
+
+            // Add last_checked column to existing databases
+            try {
+                statement.execute("""
+                        ALTER TABLE devices
+                        ADD COLUMN last_checked TEXT
+                        """);
+            } catch (SQLException ignored) {
+                // Column already exists
+            }
 
         } catch (SQLException e) {
             e.printStackTrace();

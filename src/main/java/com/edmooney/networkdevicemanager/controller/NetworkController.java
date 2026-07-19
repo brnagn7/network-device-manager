@@ -1,24 +1,36 @@
 package com.edmooney.networkdevicemanager.controller;
 
 import com.edmooney.networkdevicemanager.model.NetworkDevice;
+import com.edmooney.networkdevicemanager.repository.DeviceRepository;
+import com.edmooney.networkdevicemanager.service.PingService;
+
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TextField;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TableCell;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 
-import com.edmooney.networkdevicemanager.service.PingService;
-import com.edmooney.networkdevicemanager.repository.DeviceRepository;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 public class NetworkController {
 
     private final DeviceRepository repository =
             new DeviceRepository();
+
+    private final PingService pingService =
+            new PingService();
+
+    private ObservableList<NetworkDevice> devices;
+
+    private final DateTimeFormatter dateFormatter =
+            DateTimeFormatter.ofPattern("MM/dd/yyyy HH:mm:ss");
+
 
     @FXML
     private TableView<NetworkDevice> deviceTable;
@@ -31,6 +43,9 @@ public class NetworkController {
 
     @FXML
     private TableColumn<NetworkDevice, Boolean> onlineColumn;
+
+    @FXML
+    private TableColumn<NetworkDevice, String> lastCheckedColumn;
 
     @FXML
     private TextField hostnameField;
@@ -50,135 +65,10 @@ public class NetworkController {
     @FXML
     private Label offlineCountLabel;
 
-    private ObservableList<NetworkDevice> devices;
-
-    private final PingService pingService = new PingService();
-
-    private void updateDeviceCount() {
-        deviceCountLabel.setText(
-                "Devices: " + devices.size()
-        );
-    }
-
-    private void updateStatusCounts() {
-
-        long onlineCount = devices.stream()
-                .filter(NetworkDevice::isOnline)
-                .count();
-
-        long offlineCount = devices.size() - onlineCount;
-
-        onlineCountLabel.setText("Online: " + onlineCount);
-        offlineCountLabel.setText("Offline: " + offlineCount);
-    }
-
-    @FXML
-    public void addDevice() {
-
-        String hostname = hostnameField.getText().trim();
-        String ipAddress = ipAddressField.getText().trim();
-
-        if (hostname.isEmpty() || ipAddress.isEmpty()) {
-            return;
-        }
-
-        NetworkDevice device = new NetworkDevice(
-                hostname,
-                ipAddress
-        );
-
-        repository.save(device);
-
-        devices.add(device);
-
-        updateDeviceCount();
-
-        hostnameField.clear();
-
-        ipAddressField.clear();
-    }
-
-    @FXML
-    public void deleteDevice() {
-
-        NetworkDevice selectedDevice =
-                deviceTable.getSelectionModel().getSelectedItem();
-
-        if (selectedDevice != null) {
-
-            repository.delete(selectedDevice);
-
-            devices.remove(selectedDevice);
-
-            updateDeviceCount();
-        }
-    }
-
-    @FXML
-    public void editDevice() {
-
-        NetworkDevice selectedDevice =
-                deviceTable.getSelectionModel().getSelectedItem();
-
-        if (selectedDevice == null) {
-            return;
-        }
-
-        String hostname = hostnameField.getText().trim();
-        String ipAddress = ipAddressField.getText().trim();
-
-        if (hostname.isEmpty() || ipAddress.isEmpty()) {
-            return;
-        }
-
-        selectedDevice.setHostname(hostname);
-        selectedDevice.setIpAddress(ipAddress);
-
-        repository.update(selectedDevice);
-
-        deviceTable.refresh();
-
-        hostnameField.clear();
-        ipAddressField.clear();
-    }
-
-    @FXML
-    public void pingDevice() {
-
-        NetworkDevice selectedDevice =
-                deviceTable.getSelectionModel().getSelectedItem();
-
-        if (selectedDevice != null) {
-
-            pingService.ping(selectedDevice);
-
-            repository.updateStatus(selectedDevice);
-
-            deviceTable.refresh();
-
-            updateStatusCounts();
-        }
-    }
-
-    @FXML
-    public void pingAllDevices() {
-
-        for (NetworkDevice device : devices) {
-
-            boolean online = pingService.ping(device);
-
-            device.setOnline(online);
-
-            repository.updateStatus(device);
-        }
-
-        deviceTable.refresh();
-        updateStatusCounts();
-    }
-
 
     @FXML
     public void initialize() {
+
         hostnameColumn.setCellValueFactory(
                 new PropertyValueFactory<>("hostname")
         );
@@ -191,10 +81,16 @@ public class NetworkController {
                 new PropertyValueFactory<>("online")
         );
 
+        lastCheckedColumn.setCellValueFactory(
+                new PropertyValueFactory<>("lastChecked")
+        );
+
+
         onlineColumn.setCellFactory(column -> new TableCell<>() {
 
             @Override
             protected void updateItem(Boolean online, boolean empty) {
+
                 super.updateItem(online, empty);
 
                 if (empty || online == null) {
@@ -205,16 +101,15 @@ public class NetworkController {
             }
         });
 
+
         devices = FXCollections.observableArrayList(
                 repository.findAll()
         );
 
-        updateDeviceCount();
-
-        updateStatusCounts();
 
         FilteredList<NetworkDevice> filteredDevices =
                 new FilteredList<>(devices, device -> true);
+
 
         searchField.textProperty().addListener(
                 (observable, oldValue, newValue) -> {
@@ -225,35 +120,252 @@ public class NetworkController {
                             return true;
                         }
 
-                        String search = newValue.toLowerCase();
+                        String search =
+                                newValue.toLowerCase();
 
                         return device.getHostname()
                                 .toLowerCase()
                                 .contains(search)
+
                                 ||
+
                                 device.getIpAddress()
                                         .contains(search);
                     });
                 });
 
+
         deviceTable.setItems(filteredDevices);
+
 
         deviceTable.getSelectionModel()
                 .selectedItemProperty()
-                .addListener((observable, oldDevice, newDevice) -> {
+                .addListener(
+                        (observable, oldDevice, newDevice) -> {
 
-                    if (newDevice != null) {
-                        hostnameField.setText(newDevice.getHostname());
-                        ipAddressField.setText(newDevice.getIpAddress());
-                    }
-                });
+                            if (newDevice != null) {
+
+                                hostnameField.setText(
+                                        newDevice.getHostname()
+                                );
+
+                                ipAddressField.setText(
+                                        newDevice.getIpAddress()
+                                );
+                            }
+                        }
+                );
+
+
+        updateDeviceCount();
+
+        updateStatusCounts();
     }
+
+
+    @FXML
+    public void addDevice() {
+
+        String hostname =
+                hostnameField.getText().trim();
+
+        String ipAddress =
+                ipAddressField.getText().trim();
+
+
+        if (hostname.isEmpty() || ipAddress.isEmpty()) {
+            return;
+        }
+
+
+        NetworkDevice device =
+                new NetworkDevice(
+                        hostname,
+                        ipAddress
+                );
+
+
+        repository.save(device);
+
+        devices.add(device);
+
+
+        updateDeviceCount();
+
+        updateStatusCounts();
+
+
+        clearForm();
+    }
+
+
+    @FXML
+    public void deleteDevice() {
+
+        NetworkDevice selectedDevice =
+                deviceTable
+                        .getSelectionModel()
+                        .getSelectedItem();
+
+
+        if (selectedDevice == null) {
+            return;
+        }
+
+
+        repository.delete(selectedDevice);
+
+        devices.remove(selectedDevice);
+
+
+        updateDeviceCount();
+
+        updateStatusCounts();
+
+
+        clearForm();
+    }
+
+
+    @FXML
+    public void editDevice() {
+
+        NetworkDevice selectedDevice =
+                deviceTable
+                        .getSelectionModel()
+                        .getSelectedItem();
+
+
+        if (selectedDevice == null) {
+            return;
+        }
+
+
+        String hostname =
+                hostnameField.getText().trim();
+
+        String ipAddress =
+                ipAddressField.getText().trim();
+
+
+        if (hostname.isEmpty() || ipAddress.isEmpty()) {
+            return;
+        }
+
+
+        selectedDevice.setHostname(hostname);
+
+        selectedDevice.setIpAddress(ipAddress);
+
+
+        repository.update(selectedDevice);
+
+
+        deviceTable.refresh();
+
+
+        clearForm();
+    }
+
+
+    @FXML
+    public void pingDevice() {
+
+        NetworkDevice selectedDevice =
+                deviceTable
+                        .getSelectionModel()
+                        .getSelectedItem();
+
+
+        if (selectedDevice == null) {
+            return;
+        }
+
+
+        pingService.ping(selectedDevice);
+
+
+        selectedDevice.setLastChecked(
+                LocalDateTime.now()
+                        .format(dateFormatter)
+        );
+
+
+        repository.updateStatus(selectedDevice);
+
+
+        deviceTable.refresh();
+
+
+        updateStatusCounts();
+    }
+
+
+    @FXML
+    public void pingAllDevices() {
+
+        for (NetworkDevice device : devices) {
+
+            pingService.ping(device);
+
+
+            device.setLastChecked(
+                    LocalDateTime.now()
+                            .format(dateFormatter)
+            );
+
+
+            repository.updateStatus(device);
+        }
+
+
+        deviceTable.refresh();
+
+
+        updateStatusCounts();
+    }
+
 
     @FXML
     public void clearForm() {
-        deviceTable.getSelectionModel().clearSelection();
+
+        deviceTable
+                .getSelectionModel()
+                .clearSelection();
+
 
         hostnameField.clear();
+
         ipAddressField.clear();
+    }
+
+
+    private void updateDeviceCount() {
+
+        deviceCountLabel.setText(
+                "Devices: " + devices.size()
+        );
+    }
+
+
+    private void updateStatusCounts() {
+
+        long onlineCount =
+                devices.stream()
+                        .filter(NetworkDevice::isOnline)
+                        .count();
+
+
+        long offlineCount =
+                devices.size() - onlineCount;
+
+
+        onlineCountLabel.setText(
+                "Online: " + onlineCount
+        );
+
+        offlineCountLabel.setText(
+                "Offline: " + offlineCount
+        );
     }
 }

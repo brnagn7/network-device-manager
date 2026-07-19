@@ -6,6 +6,15 @@ public class NetworkDevice {
     private String hostname;
     private String ipAddress;
     private boolean online;
+    private String lastChecked;
+
+    public String getLastChecked() {
+        return lastChecked;
+    }
+
+    public void setLastChecked(String lastChecked) {
+        this.lastChecked = lastChecked;
+    }
 
     public void setId(int id) {
         this.id = id;

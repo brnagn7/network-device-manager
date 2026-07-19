@@ -7,44 +7,80 @@
       xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.edmooney.networkdevicemanager.controller.NetworkController"
       spacing="10"
-      prefWidth="600"
-      prefHeight="400">
+      prefWidth="850"
+      prefHeight="450">
+
+    <!-- Search -->
 
     <TextField fx:id="searchField"
                promptText="Search devices..."/>
 
+
+    <!-- Device Statistics -->
+
     <HBox spacing="20">
-        <Label fx:id="deviceCountLabel" text="Devices: 0"/>
-        <Label fx:id="onlineCountLabel" text="Online: 0"/>
-        <Label fx:id="offlineCountLabel" text="Offline: 0"/>
+
+        <Label fx:id="deviceCountLabel"
+               text="Devices: 0"/>
+
+        <Label fx:id="onlineCountLabel"
+               text="Online: 0"/>
+
+        <Label fx:id="offlineCountLabel"
+               text="Offline: 0"/>
+
     </HBox>
 
-    <TableView fx:id="deviceTable" VBox.vgrow="ALWAYS">
+
+    <!-- Device Table -->
+
+    <TableView fx:id="deviceTable"
+               VBox.vgrow="ALWAYS">
+
         <columns>
+
             <TableColumn fx:id="hostnameColumn"
                          text="Hostname"
                          prefWidth="200"/>
 
             <TableColumn fx:id="ipAddressColumn"
                          text="IP Address"
-                         prefWidth="200"/>
+                         prefWidth="180"/>
 
             <TableColumn fx:id="onlineColumn"
-                         text="Online"
-                         prefWidth="150"/>
+                         text="Status"
+                         prefWidth="120"/>
+
+            <TableColumn fx:id="lastCheckedColumn"
+                         text="Last Checked"
+                         prefWidth="200"/>
+
         </columns>
+
     </TableView>
+
+
+    <!-- Device Form -->
+
     <VBox spacing="10">
 
         <HBox spacing="10">
+
             <TextField fx:id="hostnameField"
-                       promptText="Hostname"/>
+                       promptText="Hostname"
+                       prefWidth="250"/>
 
             <TextField fx:id="ipAddressField"
-                       promptText="IP Address"/>
+                       promptText="IP Address"
+                       prefWidth="250"/>
+
         </HBox>
 
+
+        <!-- Actions -->
+
         <HBox spacing="10">
+
             <Button text="Add Device"
                     onAction="#addDevice"/>
 
@@ -54,6 +90,9 @@
             <Button text="Delete Selected"
                     onAction="#deleteDevice"/>
 
+            <Button text="Clear"
+                    onAction="#clearForm"/>
+
             <Separator orientation="VERTICAL"/>
 
             <Button text="Ping"
@@ -62,9 +101,8 @@
             <Button text="Ping All"
                     onAction="#pingAllDevices"/>
 
-            <Button text="Clear"
-                    onAction="#clearForm"/>
         </HBox>
 
     </VBox>
+
 </VBox>
