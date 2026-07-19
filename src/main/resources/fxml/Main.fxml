@@ -34,5 +34,8 @@
 
         <Button text="Add Device"
                 onAction="#addDevice"/>
+
+        <Button text="Delete Selected"
+                onAction="#deleteDevice"/>
     </HBox>
 </VBox>

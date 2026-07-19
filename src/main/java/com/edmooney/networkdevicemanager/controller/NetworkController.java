@@ -47,6 +47,16 @@ public class NetworkController {
     }
 
     @FXML
+    public void deleteDevice() {
+        NetworkDevice selectedDevice =
+                deviceTable.getSelectionModel().getSelectedItem();
+
+        if (selectedDevice != null) {
+            devices.remove(selectedDevice);
+        }
+    }
+
+    @FXML
     public void initialize() {
         hostnameColumn.setCellValueFactory(
                 new PropertyValueFactory<>("hostname")
