@@ -3,6 +3,7 @@ package com.edmooney.networkdevicemanager.controller;
 import com.edmooney.networkdevicemanager.model.NetworkDevice;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TextField;
@@ -35,6 +36,9 @@ public class NetworkController {
 
     @FXML
     private TextField ipAddressField;
+
+    @FXML
+    private TextField searchField;
 
     private ObservableList<NetworkDevice> devices;
 
@@ -169,7 +173,30 @@ public class NetworkController {
                 repository.findAll()
         );
 
-        deviceTable.setItems(devices);
+        FilteredList<NetworkDevice> filteredDevices =
+                new FilteredList<>(devices, device -> true);
+
+        searchField.textProperty().addListener(
+                (observable, oldValue, newValue) -> {
+
+                    filteredDevices.setPredicate(device -> {
+
+                        if (newValue == null || newValue.isBlank()) {
+                            return true;
+                        }
+
+                        String search = newValue.toLowerCase();
+
+                        return device.getHostname()
+                                .toLowerCase()
+                                .contains(search)
+                                ||
+                                device.getIpAddress()
+                                        .contains(search);
+                    });
+                });
+
+        deviceTable.setItems(filteredDevices);
 
         deviceTable.getSelectionModel()
                 .selectedItemProperty()

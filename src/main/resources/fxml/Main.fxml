@@ -10,6 +10,9 @@
       prefWidth="600"
       prefHeight="400">
 
+    <TextField fx:id="searchField"
+               promptText="Search devices..."/>
+
     <TableView fx:id="deviceTable" VBox.vgrow="ALWAYS">
         <columns>
             <TableColumn fx:id="hostnameColumn"
