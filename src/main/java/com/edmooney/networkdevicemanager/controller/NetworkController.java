@@ -92,12 +92,11 @@ public class NetworkController {
                 new PropertyValueFactory<>("online")
         );
 
-       devices =
-                FXCollections.observableArrayList(
-                        new NetworkDevice("R1-Core", "192.168.1.1"),
-                        new NetworkDevice("SW1", "192.168.1.2"),
-                        new NetworkDevice("FW1", "192.168.1.254")
-                );
+        devices = FXCollections.observableArrayList(
+                repository.findAll()
+        );
+
+        deviceTable.setItems(devices);
 
         deviceTable.setItems(devices);
     }

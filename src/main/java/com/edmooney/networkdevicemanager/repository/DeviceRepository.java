@@ -6,6 +6,9 @@ import com.edmooney.networkdevicemanager.model.NetworkDevice;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
 
 public class DeviceRepository {
 
@@ -29,5 +32,40 @@ public class DeviceRepository {
         } catch (SQLException e) {
             e.printStackTrace();
         }
+    }
+
+    public List<NetworkDevice> findAll() {
+
+        List<NetworkDevice> devices = new ArrayList<>();
+
+        String sql = """
+            SELECT hostname, ip_address, online
+            FROM devices
+            """;
+
+        try (Connection connection = DatabaseManager.getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+
+            while (resultSet.next()) {
+
+                NetworkDevice device = new NetworkDevice(
+                        resultSet.getString("hostname"),
+                        resultSet.getString("ip_address")
+                );
+
+                device.setOnline(
+                        resultSet.getBoolean("online")
+                );
+
+                devices.add(device);
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return devices;
     }
 }
