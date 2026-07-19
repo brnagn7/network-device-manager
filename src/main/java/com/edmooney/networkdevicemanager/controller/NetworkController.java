@@ -9,6 +9,8 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 
+import com.edmooney.networkdevicemanager.service.PingService;
+
 import java.awt.*;
 
 public class NetworkController {
@@ -33,6 +35,8 @@ public class NetworkController {
 
     private ObservableList<NetworkDevice> devices;
 
+    private final PingService pingService = new PingService();
+
     @FXML
     public void addDevice() {
         NetworkDevice device = new NetworkDevice(
@@ -53,6 +57,17 @@ public class NetworkController {
 
         if (selectedDevice != null) {
             devices.remove(selectedDevice);
+        }
+    }
+
+    @FXML
+    public void pingDevice() {
+        NetworkDevice selectedDevice =
+                deviceTable.getSelectionModel().getSelectedItem();
+
+        if (selectedDevice != null) {
+            pingService.ping(selectedDevice);
+            deviceTable.refresh();
         }
     }
 
