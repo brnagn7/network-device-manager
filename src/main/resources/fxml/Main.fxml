@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.edmooney.networkdevicemanager.controller.NetworkController"
+      spacing="10"
+      prefWidth="600"
+      prefHeight="400">
+
+    <TableView fx:id="deviceTable" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="hostnameColumn"
+                         text="Hostname"
+                         prefWidth="200"/>
+
+            <TableColumn fx:id="ipAddressColumn"
+                         text="IP Address"
+                         prefWidth="200"/>
+
+            <TableColumn fx:id="onlineColumn"
+                         text="Online"
+                         prefWidth="150"/>
+        </columns>
+    </TableView>
+    <HBox spacing="10">
+        <TextField fx:id="hostnameField"
+                   promptText="Hostname"/>
+
+        <TextField fx:id="ipAddressField"
+                   promptText="IP Address"/>
+
+        <Button text="Add Device"
+                onAction="#addDevice"/>
+    </HBox>
+</VBox>
