@@ -8,6 +8,8 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
+import javafx.application.Platform;
+import javafx.concurrent.Task;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
@@ -291,53 +293,69 @@ public class NetworkController {
                         .getSelectionModel()
                         .getSelectedItem();
 
-
         if (selectedDevice == null) {
             return;
         }
 
+        Task<Void> task = new Task<>() {
 
-        pingService.ping(selectedDevice);
+            @Override
+            protected Void call() {
 
+                pingService.ping(selectedDevice);
 
-        selectedDevice.setLastChecked(
-                LocalDateTime.now()
-                        .format(dateFormatter)
-        );
+                selectedDevice.setLastChecked(
+                        LocalDateTime.now()
+                                .format(dateFormatter)
+                );
 
+                repository.updateStatus(selectedDevice);
 
-        repository.updateStatus(selectedDevice);
+                return null;
+            }
+        };
 
+        task.setOnSucceeded(event -> {
 
-        deviceTable.refresh();
+            deviceTable.refresh();
 
+            updateStatusCounts();
+        });
 
-        updateStatusCounts();
+        new Thread(task).start();
     }
 
 
     @FXML
     public void pingAllDevices() {
 
-        for (NetworkDevice device : devices) {
+        Task<Void> task = new Task<>() {
 
-            pingService.ping(device);
+            @Override
+            protected Void call() {
 
+                for (NetworkDevice device : devices) {
 
-            device.setLastChecked(
-                    LocalDateTime.now()
-                            .format(dateFormatter)
-            );
+                    pingService.ping(device);
 
+                    device.setLastChecked(
+                            LocalDateTime.now()
+                                    .format(dateFormatter)
+                    );
 
-            repository.updateStatus(device);
-        }
+                    repository.updateStatus(device);
 
+                    Platform.runLater(() -> {
+                        deviceTable.refresh();
+                        updateStatusCounts();
+                    });
+                }
 
-        deviceTable.refresh();
+                return null;
+            }
+        };
 
-
-        updateStatusCounts();
+        new Thread(task).start();
     }
 
 
