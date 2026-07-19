@@ -13,6 +13,8 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.cell.PropertyValueFactory;
 
 import java.time.LocalDateTime;
@@ -207,23 +209,36 @@ public class NetworkController {
                         .getSelectionModel()
                         .getSelectedItem();
 
-
         if (selectedDevice == null) {
             return;
         }
 
+        Alert alert = new Alert(
+                Alert.AlertType.CONFIRMATION
+        );
 
-        repository.delete(selectedDevice);
+        alert.setTitle("Delete Device");
 
-        devices.remove(selectedDevice);
+        alert.setHeaderText(
+                "Delete " + selectedDevice.getHostname() + "?"
+        );
 
+        alert.setContentText(
+                "This device will be permanently deleted."
+        );
 
-        updateDeviceCount();
+        if (alert.showAndWait().orElse(ButtonType.CANCEL)
+                == ButtonType.OK) {
 
-        updateStatusCounts();
+            repository.delete(selectedDevice);
 
+            devices.remove(selectedDevice);
 
-        clearForm();
+            updateDeviceCount();
+            updateStatusCounts();
+
+            clearForm();
+        }
     }
 
 
