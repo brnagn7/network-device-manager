@@ -39,9 +39,9 @@ public class DeviceRepository {
         List<NetworkDevice> devices = new ArrayList<>();
 
         String sql = """
-            SELECT hostname, ip_address, online
-            FROM devices
-            """;
+        SELECT id, hostname, ip_address, online
+        FROM devices
+        """;
 
         try (Connection connection = DatabaseManager.getConnection();
              PreparedStatement statement =
@@ -51,6 +51,7 @@ public class DeviceRepository {
             while (resultSet.next()) {
 
                 NetworkDevice device = new NetworkDevice(
+                        resultSet.getInt("id"),
                         resultSet.getString("hostname"),
                         resultSet.getString("ip_address")
                 );
@@ -68,4 +69,25 @@ public class DeviceRepository {
 
         return devices;
     }
+
+    public void delete(NetworkDevice device) {
+
+        String sql = """
+            DELETE FROM devices
+            WHERE id = ?
+            """;
+
+        try (Connection connection = DatabaseManager.getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setInt(1, device.getId());
+
+            statement.executeUpdate();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
 }

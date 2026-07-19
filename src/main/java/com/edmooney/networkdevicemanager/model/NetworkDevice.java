@@ -13,6 +13,13 @@ public class NetworkDevice {
         this.online = false;
     }
 
+    public NetworkDevice(int id, String hostname, String ipAddress) {
+        this.id = id;
+        this.hostname = hostname;
+        this.ipAddress = ipAddress;
+        this.online = false;
+    }
+
     public int getId() {
         return id;
     }

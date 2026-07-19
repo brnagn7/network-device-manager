@@ -59,10 +59,14 @@ public class NetworkController {
 
     @FXML
     public void deleteDevice() {
+
         NetworkDevice selectedDevice =
                 deviceTable.getSelectionModel().getSelectedItem();
 
         if (selectedDevice != null) {
+
+            repository.delete(selectedDevice);
+
             devices.remove(selectedDevice);
         }
     }
