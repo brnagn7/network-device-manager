@@ -43,4 +43,12 @@ public class NetworkDevice {
     public void setOnline(boolean online) {
         this.online = online;
     }
+
+    public void setHostname(String hostname) {
+        this.hostname = hostname;
+    }
+
+    public void setIpAddress(String ipAddress) {
+        this.ipAddress = ipAddress;
+    }
 }

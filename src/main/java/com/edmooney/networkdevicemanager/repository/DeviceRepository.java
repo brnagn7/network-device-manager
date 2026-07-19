@@ -66,6 +66,29 @@ public class DeviceRepository {
         }
     }
 
+    public void update(NetworkDevice device) {
+
+        String sql = """
+            UPDATE devices
+            SET hostname = ?, ip_address = ?
+            WHERE id = ?
+            """;
+
+        try (Connection connection = DatabaseManager.getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setString(1, device.getHostname());
+            statement.setString(2, device.getIpAddress());
+            statement.setInt(3, device.getId());
+
+            statement.executeUpdate();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
     public List<NetworkDevice> findAll() {
 
         List<NetworkDevice> devices = new ArrayList<>();

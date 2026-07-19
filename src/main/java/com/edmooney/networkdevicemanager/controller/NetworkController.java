@@ -78,6 +78,34 @@ public class NetworkController {
     }
 
     @FXML
+    public void editDevice() {
+
+        NetworkDevice selectedDevice =
+                deviceTable.getSelectionModel().getSelectedItem();
+
+        if (selectedDevice == null) {
+            return;
+        }
+
+        String hostname = hostnameField.getText().trim();
+        String ipAddress = ipAddressField.getText().trim();
+
+        if (hostname.isEmpty() || ipAddress.isEmpty()) {
+            return;
+        }
+
+        selectedDevice.setHostname(hostname);
+        selectedDevice.setIpAddress(ipAddress);
+
+        repository.update(selectedDevice);
+
+        deviceTable.refresh();
+
+        hostnameField.clear();
+        ipAddressField.clear();
+    }
+
+    @FXML
     public void pingDevice() {
 
         NetworkDevice selectedDevice =

@@ -25,23 +25,34 @@
                          prefWidth="150"/>
         </columns>
     </TableView>
-    <HBox spacing="10">
-        <TextField fx:id="hostnameField"
-                   promptText="Hostname"/>
+    <VBox spacing="10">
 
-        <TextField fx:id="ipAddressField"
-                   promptText="IP Address"/>
+        <HBox spacing="10">
+            <TextField fx:id="hostnameField"
+                       promptText="Hostname"/>
 
-        <Button text="Add Device"
-                onAction="#addDevice"/>
+            <TextField fx:id="ipAddressField"
+                       promptText="IP Address"/>
+        </HBox>
 
-        <Button text="Delete Selected"
-                onAction="#deleteDevice"/>
+        <HBox spacing="10">
+            <Button text="Add Device"
+                    onAction="#addDevice"/>
 
-        <Button text="Ping"
-                onAction="#pingDevice"/>
+            <Button text="Edit Device"
+                    onAction="#editDevice"/>
 
-        <Button text="Ping All"
-                onAction="#pingAllDevices"/>
-    </HBox>
+            <Button text="Delete Selected"
+                    onAction="#deleteDevice"/>
+
+            <Separator orientation="VERTICAL"/>
+
+            <Button text="Ping"
+                    onAction="#pingDevice"/>
+
+            <Button text="Ping All"
+                    onAction="#pingAllDevices"/>
+        </HBox>
+
+    </VBox>
 </VBox>
