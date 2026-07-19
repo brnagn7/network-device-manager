@@ -19,6 +19,8 @@ public class Main extends Application {
         );
         Scene scene = new Scene(loader.load());
         primaryStage.setTitle("Network Device Manager");
+        primaryStage.setMinWidth(850);
+        primaryStage.setMinHeight(450);
         primaryStage.setScene(scene);
         primaryStage.show();
     }
