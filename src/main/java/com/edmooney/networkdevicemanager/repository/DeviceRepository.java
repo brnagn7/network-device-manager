@@ -15,17 +15,49 @@ public class DeviceRepository {
     public void save(NetworkDevice device) {
 
         String sql = """
-                INSERT INTO devices (hostname, ip_address, online)
-                VALUES (?, ?, ?)
-                """;
+            INSERT INTO devices (hostname, ip_address, online)
+            VALUES (?, ?, ?)
+            """;
+
+        try (Connection connection = DatabaseManager.getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(
+                             sql,
+                             java.sql.Statement.RETURN_GENERATED_KEYS
+                     )) {
+
+            statement.setString(1, device.getHostname());
+            statement.setString(2, device.getIpAddress());
+            statement.setBoolean(3, device.isOnline());
+
+            statement.executeUpdate();
+
+            try (ResultSet keys = statement.getGeneratedKeys()) {
+
+                if (keys.next()) {
+                    device.setId(keys.getInt(1));
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void updateStatus(NetworkDevice device) {
+
+        String sql = """
+            UPDATE devices
+            SET online = ?
+            WHERE id = ?
+            """;
 
         try (Connection connection = DatabaseManager.getConnection();
              PreparedStatement statement =
                      connection.prepareStatement(sql)) {
 
-            statement.setString(1, device.getHostname());
-            statement.setString(2, device.getIpAddress());
-            statement.setBoolean(3, device.isOnline());
+            statement.setBoolean(1, device.isOnline());
+            statement.setInt(2, device.getId());
 
             statement.executeUpdate();
 

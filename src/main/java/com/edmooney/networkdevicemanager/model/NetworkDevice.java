@@ -7,6 +7,10 @@ public class NetworkDevice {
     private String ipAddress;
     private boolean online;
 
+    public void setId(int id) {
+        this.id = id;
+    }
+
     public NetworkDevice(String hostname, String ipAddress) {
         this.hostname = hostname;
         this.ipAddress = ipAddress;

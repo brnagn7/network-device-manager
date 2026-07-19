@@ -73,11 +73,16 @@ public class NetworkController {
 
     @FXML
     public void pingDevice() {
+
         NetworkDevice selectedDevice =
                 deviceTable.getSelectionModel().getSelectedItem();
 
         if (selectedDevice != null) {
+
             pingService.ping(selectedDevice);
+
+            repository.updateStatus(selectedDevice);
+
             deviceTable.refresh();
         }
     }
