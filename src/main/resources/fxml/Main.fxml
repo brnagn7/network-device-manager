@@ -40,5 +40,8 @@
 
         <Button text="Ping"
                 onAction="#pingDevice"/>
+
+        <Button text="Ping All"
+                onAction="#pingAllDevices"/>
     </HBox>
 </VBox>

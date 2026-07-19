@@ -88,6 +88,21 @@ public class NetworkController {
     }
 
     @FXML
+    public void pingAllDevices() {
+
+        for (NetworkDevice device : devices) {
+
+            boolean online = pingService.ping(device);
+
+            device.setOnline(online);
+
+            repository.updateStatus(device);
+        }
+
+        deviceTable.refresh();
+    }
+
+    @FXML
     public void initialize() {
         hostnameColumn.setCellValueFactory(
                 new PropertyValueFactory<>("hostname")
