@@ -10,10 +10,14 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 
 import com.edmooney.networkdevicemanager.service.PingService;
+import com.edmooney.networkdevicemanager.repository.DeviceRepository;
 
 import java.awt.*;
 
 public class NetworkController {
+
+    private final DeviceRepository repository =
+            new DeviceRepository();
 
     @FXML
     private TableView<NetworkDevice> deviceTable;
@@ -39,10 +43,13 @@ public class NetworkController {
 
     @FXML
     public void addDevice() {
+
         NetworkDevice device = new NetworkDevice(
                 hostnameField.getText(),
                 ipAddressField.getText()
         );
+
+        repository.save(device);
 
         devices.add(device);
 
