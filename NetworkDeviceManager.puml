@@ -1,0 +1,81 @@
+@startuml
+
+title Network Device Manager - Class Diagram
+
+class NetworkDevice {
+    - int id
+    - String hostname
+    - String ipAddress
+    - boolean online
+    - String lastChecked
+
+    + NetworkDevice(hostname, ipAddress)
+    + NetworkDevice(id, hostname, ipAddress)
+
+    + getId() int
+    + setId(id) void
+
+    + getHostname() String
+    + setHostname(hostname) void
+
+    + getIpAddress() String
+    + setIpAddress(ipAddress) void
+
+    + isOnline() boolean
+    + setOnline(online) void
+
+    + getLastChecked() String
+    + setLastChecked(lastChecked) void
+}
+
+
+class NetworkController {
+    - DeviceRepository repository
+    - PingService pingService
+    - ObservableList<NetworkDevice> devices
+
+    + initialize() void
+    + addDevice() void
+    + editDevice() void
+    + deleteDevice() void
+    + pingDevice() void
+    + pingAllDevices() void
+    + clearForm() void
+
+    - updateDeviceCount() void
+    - updateStatusCounts() void
+}
+
+
+class DeviceRepository {
+    + save(device) void
+    + findAll() List<NetworkDevice>
+    + update(device) void
+    + updateStatus(device) void
+    + delete(device) void
+}
+
+
+class PingService {
+    + ping(device) boolean
+}
+
+
+class DatabaseManager {
+    - String URL
+
+    + getConnection() Connection
+    + initializeDatabase() void
+}
+
+
+NetworkController --> NetworkDevice : manages
+NetworkController --> DeviceRepository : uses
+NetworkController --> PingService : uses
+
+DeviceRepository --> NetworkDevice : persists
+DeviceRepository --> DatabaseManager : uses
+
+PingService --> NetworkDevice : checks
+
+@enduml
