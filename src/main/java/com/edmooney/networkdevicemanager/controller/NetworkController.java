@@ -170,5 +170,15 @@ public class NetworkController {
         );
 
         deviceTable.setItems(devices);
+
+        deviceTable.getSelectionModel()
+                .selectedItemProperty()
+                .addListener((observable, oldDevice, newDevice) -> {
+
+                    if (newDevice != null) {
+                        hostnameField.setText(newDevice.getHostname());
+                        ipAddressField.setText(newDevice.getIpAddress());
+                    }
+                });
     }
 }
