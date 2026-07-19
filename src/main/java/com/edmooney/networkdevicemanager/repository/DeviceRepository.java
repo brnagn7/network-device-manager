@@ -89,14 +89,15 @@ public class DeviceRepository {
 
 
         String sql = """
-                SELECT
-                    id,
-                    hostname,
-                    ip_address,
-                    online,
-                    last_checked
-                FROM devices
-                """;
+        SELECT
+            id,
+            hostname,
+            ip_address,
+            online,
+            last_checked
+        FROM devices
+        ORDER BY hostname COLLATE NOCASE ASC
+        """;
 
 
         try (Connection connection =
