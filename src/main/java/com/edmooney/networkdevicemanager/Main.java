@@ -5,10 +5,15 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
+import com.edmooney.networkdevicemanager.database.DatabaseManager;
+
 public class Main extends Application {
 
     @Override
     public void start(Stage primaryStage) throws Exception {
+
+        DatabaseManager.initializeDatabase();
+
         FXMLLoader loader = new FXMLLoader(
                 getClass().getResource("/fxml/Main.fxml")
         );
