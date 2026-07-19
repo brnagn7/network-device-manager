@@ -52,6 +52,9 @@
 
             <Button text="Ping All"
                     onAction="#pingAllDevices"/>
+
+            <Button text="Clear"
+                    onAction="#clearForm"/>
         </HBox>
 
     </VBox>

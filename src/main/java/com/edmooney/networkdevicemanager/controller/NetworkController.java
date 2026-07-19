@@ -181,4 +181,12 @@ public class NetworkController {
                     }
                 });
     }
+
+    @FXML
+    public void clearForm() {
+        deviceTable.getSelectionModel().clearSelection();
+
+        hostnameField.clear();
+        ipAddressField.clear();
+    }
 }
