@@ -1,0 +1,35 @@
+package com.edmooney.networkdevicemanager.model;
+
+public class NetworkDevice {
+
+    private int id;
+    private String hostname;
+    private String ipAddress;
+    private boolean online;
+
+    public NetworkDevice(String hostname, String ipAddress) {
+        this.hostname = hostname;
+        this.ipAddress = ipAddress;
+        this.online = false;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public String getHostname() {
+        return hostname;
+    }
+
+    public String getIpAddress() {
+        return ipAddress;
+    }
+
+    public boolean isOnline() {
+        return online;
+    }
+
+    public void setOnline(boolean online) {
+        this.online = online;
+    }
+}
