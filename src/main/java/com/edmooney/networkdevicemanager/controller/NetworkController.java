@@ -7,12 +7,11 @@ import javafx.fxml.FXML;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.cell.PropertyValueFactory;
 
 import com.edmooney.networkdevicemanager.service.PingService;
 import com.edmooney.networkdevicemanager.repository.DeviceRepository;
-
-import java.awt.*;
 
 public class NetworkController {
 
@@ -44,9 +43,16 @@ public class NetworkController {
     @FXML
     public void addDevice() {
 
+        String hostname = hostnameField.getText().trim();
+        String ipAddress = ipAddressField.getText().trim();
+
+        if (hostname.isEmpty() || ipAddress.isEmpty()) {
+            return;
+        }
+
         NetworkDevice device = new NetworkDevice(
-                hostnameField.getText(),
-                ipAddressField.getText()
+                hostname,
+                ipAddress
         );
 
         repository.save(device);
@@ -102,6 +108,7 @@ public class NetworkController {
         deviceTable.refresh();
     }
 
+
     @FXML
     public void initialize() {
         hostnameColumn.setCellValueFactory(
@@ -116,11 +123,23 @@ public class NetworkController {
                 new PropertyValueFactory<>("online")
         );
 
+        onlineColumn.setCellFactory(column -> new TableCell<>() {
+
+            @Override
+            protected void updateItem(Boolean online, boolean empty) {
+                super.updateItem(online, empty);
+
+                if (empty || online == null) {
+                    setText(null);
+                } else {
+                    setText(online ? "ONLINE" : "OFFLINE");
+                }
+            }
+        });
+
         devices = FXCollections.observableArrayList(
                 repository.findAll()
         );
-
-        deviceTable.setItems(devices);
 
         deviceTable.setItems(devices);
     }
