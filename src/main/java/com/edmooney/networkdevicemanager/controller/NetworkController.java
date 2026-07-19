@@ -44,6 +44,12 @@ public class NetworkController {
     @FXML
     private Label deviceCountLabel;
 
+    @FXML
+    private Label onlineCountLabel;
+
+    @FXML
+    private Label offlineCountLabel;
+
     private ObservableList<NetworkDevice> devices;
 
     private final PingService pingService = new PingService();
@@ -52,6 +58,18 @@ public class NetworkController {
         deviceCountLabel.setText(
                 "Devices: " + devices.size()
         );
+    }
+
+    private void updateStatusCounts() {
+
+        long onlineCount = devices.stream()
+                .filter(NetworkDevice::isOnline)
+                .count();
+
+        long offlineCount = devices.size() - onlineCount;
+
+        onlineCountLabel.setText("Online: " + onlineCount);
+        offlineCountLabel.setText("Offline: " + offlineCount);
     }
 
     @FXML
@@ -137,6 +155,8 @@ public class NetworkController {
             repository.updateStatus(selectedDevice);
 
             deviceTable.refresh();
+
+            updateStatusCounts();
         }
     }
 
@@ -153,6 +173,7 @@ public class NetworkController {
         }
 
         deviceTable.refresh();
+        updateStatusCounts();
     }
 
 
@@ -189,6 +210,8 @@ public class NetworkController {
         );
 
         updateDeviceCount();
+
+        updateStatusCounts();
 
         FilteredList<NetworkDevice> filteredDevices =
                 new FilteredList<>(devices, device -> true);

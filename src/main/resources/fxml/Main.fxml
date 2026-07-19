@@ -13,8 +13,11 @@
     <TextField fx:id="searchField"
                promptText="Search devices..."/>
 
-    <Label fx:id="deviceCountLabel"
-           text="Devices: 0"/>
+    <HBox spacing="20">
+        <Label fx:id="deviceCountLabel" text="Devices: 0"/>
+        <Label fx:id="onlineCountLabel" text="Online: 0"/>
+        <Label fx:id="offlineCountLabel" text="Offline: 0"/>
+    </HBox>
 
     <TableView fx:id="deviceTable" VBox.vgrow="ALWAYS">
         <columns>
