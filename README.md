@@ -5,6 +5,7 @@ A JavaFX desktop application for managing and monitoring network devices.
 ## Screenshot
 
 ![Network Device Manager](screenshots/app.png)
+![Network Class Diagram](screenshots/class-diagram.png)
 
 This project was built as a practical exercise in applying Object-Oriented Programming (OOP) concepts to a real Java desktop application.
 
